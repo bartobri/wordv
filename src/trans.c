@@ -5,12 +5,13 @@ static char leet_table[128];
 void trans_init(void) {
 	
 	// Init my leet speak table
-	leet_table['e'] = '3';
-	leet_table['i'] = '1';
 	leet_table['a'] = '4';
+	leet_table['e'] = '3';
+	leet_table['g'] = '6';
+	leet_table['i'] = '1';
 	leet_table['o'] = '0';
-	//leet_table['s'] = '$';
-	//leet_table['t'] = '7';
+	leet_table['s'] = '5';
+	leet_table['t'] = '7';
 }
 
 char *trans_leet(char *word) {
