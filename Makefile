@@ -22,7 +22,7 @@ EXES = wordv
 
 all: $(EXES)
 
-wordv: $(OBJ)/wordlist.o $(OBJ)/trans.o $(OBJ)/main.o | $(BIN)
+wordv: $(OBJ)/trans.o $(OBJ)/main.o | $(BIN)
 	$(CC) $(CFLAGS) -o $(BIN)/$@ $^
 
 $(OBJ)/%.o: $(SRC)/%.c | $(OBJ)

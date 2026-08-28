@@ -78,6 +78,17 @@ name as an argument:
 wordv -l password
 ```
 
+By default, wordv runs permutation steps 1–5 (case and reverse forms with
+trailing suffixes). Use `-p` to choose exactly which steps to run (1–7).
+Leet speak substitutions are steps 6 and 7.
+
+```
+wordv -p 1
+wordv -p 6,7
+wordv -p 1-5
+wordv -p 1-7
+```
+
 License
 -------
 
