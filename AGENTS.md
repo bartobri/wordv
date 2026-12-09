@@ -59,7 +59,7 @@ supplied on stdin.
 2. The live matrix is the contract: step bits, case folds, suffix families, leet map, order, and format strings below. A cleanup that changes a line is a behavior change.
 3. Do not deduplicate. One-character reverses repeat the unreversed step. Steps 6 and 7 can emit the same leet line. Overlapping steps stay overlapping.
 4. `-p` selects a set. Emission order is always step 1, then 2, then 3, then 4, then 5, then 6, then 7, for one word, then the next word. The order of numbers in the spec does not change that.
-5. The first `-p` replaces the default (steps 1–5). Later `-p` flags OR in. `-p 6` is only step 6.
+5. The first `-p` replaces the default (steps 1–7). Later `-p` flags OR in. `-p 6` is only step 6.
 6. Leet lines are the substituted forms only. No bare word, no digit, no special, on steps 6 and 7.
 7. A map string is a list of one-byte alternatives. `"4@"` means the byte `4` or the byte `@`, not the two-byte string `4@`.
 8. `WORD_LIST_DIR` is the absolute string in `src/main.h`, and that `#define` is unconditional. `make prefix=…` does not retarget it. A compiler `-DWORD_LIST_DIR` is overwritten by the header. Do not “fix” either unless the user asks.
@@ -140,9 +140,9 @@ wordv [-l NAME] [-s] [-p SPEC]...
 
 | Invocation | Result |
 |---|---|
-| `wordv` | Steps 1–5 of `common1000`, when stdin is a terminal |
-| `wordv -l NAME` | Steps 1–5 of `WORD_LIST_DIR` + `NAME`. Stdin is not read |
-| `cat FILE \| wordv` | Steps 1–5 of `FILE`. Same for `wordv < FILE`. Only when `-l` is omitted |
+| `wordv` | Steps 1–7 of `common1000`, when stdin is a terminal |
+| `wordv -l NAME` | Steps 1–7 of `WORD_LIST_DIR` + `NAME`. Stdin is not read |
+| `cat FILE \| wordv` | Steps 1–7 of `FILE`. Same for `wordv < FILE`. Only when `-l` is omitted |
 | `wordv -s` | Print each name in `WORD_LIST_DIR` and exit 0 |
 | `wordv -p SPEC` | Run only the steps in `SPEC` (and in later `-p` flags) |
 
@@ -178,9 +178,11 @@ skipped around commas and dashes. A range is inclusive and unordered:
 1–7. `0`, `8`, a trailing dash, a trailing comma, an empty spec, and a
 space used as a separator (`1 2`) are `Invalid command option(s).`
 
-The mask starts as steps 1–5. The first `-p` sets the mask to empty, then
+The mask starts as steps 1–7. The first `-p` sets the mask to empty, then
 ORs its spec. Each later `-p` ORs. `wordv -p 6 -p 7` is steps 6 and 7.
-`wordv -p 1-7` is every step. Bits outside 1–7 cannot be set from the CLI.
+`wordv -p 1-7` is every step, the same set as no `-p`. Bits outside 1–7
+cannot be set from the CLI. A bad `-p` spec shuts down; it does not fall
+back to the default.
 Adding a step 8 means changing `parse_step_num` in the same change.
 
 ## Word lists
@@ -242,7 +244,8 @@ special, and the NUL. Leave that bound.
 | 6 | lower | `emit_leet` |
 | 7 | upper | `emit_leet` |
 
-Default mask: bits 1 through 5. Bits 6 and 7 stay off unless `-p` names them.
+Default mask: bits 1 through 7. The first `-p` replaces that mask, so a
+bit stays off unless the spec names it.
 
 ### `emit_form`
 
@@ -283,10 +286,12 @@ One `emit_form` is
 1 + 10 + 100 + 1000 + 10000 + 14 + 196 + 140 + 140 + 1400 + 14000 + 140000
 = 167001 lines.
 
-The default five steps are 835005 lines per word that is short enough to
-emit. The default list is 1000 such words, so 835005 × 1000 = 835005000
-lines. README rounds those to “about 167,000” per step and “about 835
-million” for that list. Do not trim the matrix to match a rounder number.
+Steps 1–5 are 835005 lines per word that is short enough to emit. On
+`common1000` that is 835005 × 1000 = 835005000 lines. The default mask
+also runs steps 6 and 7. On that list those two steps add 40986 lines
+(20493 per leet step), so a default run is 835045986 lines. README rounds
+each form step to “about 167,000” and that default run to “about 835
+million”. Do not trim the matrix to match a rounder number.
 
 ### Leet
 

@@ -9,7 +9,7 @@
 #include "main.h"
 #include "trans.h"
 
-#define STEPS_DEFAULT ((1u << 1) | (1u << 2) | (1u << 3) | (1u << 4) | (1u << 5))
+#define STEPS_DEFAULT ((1u << 1) | (1u << 2) | (1u << 3) | (1u << 4) | (1u << 5) | (1u << 6) | (1u << 7))
 
 void main_show_word_lists(void);
 void main_shutdown(const char *);

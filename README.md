@@ -66,8 +66,7 @@ wordv -l password
 ## What it generates
 
 Each word is handled on its own, in list order. The original spelling is
-folded first, then decorated. Seven steps are available. The default is
-steps 1–5.
+folded first, then decorated. The default run is all seven steps.
 
 | Step | Result |
 |---|---|
@@ -117,8 +116,8 @@ pas$word
 passw0rd
 ```
 
-Leet on a long word full of those letters gets very large. It stays off
-unless you ask for step 6 or 7.
+Leet on a long word full of those letters gets very large. It is part of
+the default run. `-p 1-5` leaves it off.
 
 Blank lines are skipped. A word longer than 506 characters is skipped.
 
@@ -147,8 +146,9 @@ wordv -p 1-5
 wordv -p 1-7
 ```
 
-Each of steps 1–5 is about 167,000 lines per word. The default five steps
-on `common1000` are about 835 million lines. Use `-p` and `-l` to aim at a
+Each of steps 1–5 is about 167,000 lines per word. On `common1000` the
+default run, leet included, is still about 835 million lines, because leet
+on that list is small next to the suffixes. Use `-p` and `-l` to aim at a
 smaller run while you are trying things out.
 
 ## License
