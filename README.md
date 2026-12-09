@@ -25,8 +25,8 @@ sudo make install
 ```
 
 That installs the `wordv` binary in `/usr/local/bin` and the word lists in
-`/usr/local/share/wordv`. The program always reads lists from that
-directory, including when you run `bin/wordv` straight from the build.
+`/usr/local/share/wordv`. Installed lists are read from that directory,
+including when you run `bin/wordv` straight from the build.
 
 Uninstall:
 
@@ -129,6 +129,12 @@ the passwords under audit:
 
 ```
 wordv > guesses.txt
+```
+
+A pipe or a redirect is the list when `-l` is omitted:
+
+```
+cat wordlist | wordv
 ```
 
 `-p` chooses steps. A range and a comma list both work. The first `-p`

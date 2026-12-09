@@ -28,6 +28,7 @@ int main(int argc, char *argv[])
 	ssize_t nread;
 	unsigned steps = STEPS_DEFAULT;
 	int have_p = 0;
+	int have_l = 0;
 
 	trans_init();
 
@@ -35,6 +36,7 @@ int main(int argc, char *argv[])
 		switch (o) {
 		case 'l':
 			wordListName = optarg;
+			have_l = 1;
 			break;
 		case 's':
 			main_show_word_lists();
@@ -55,17 +57,21 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	wordListPath = malloc(strlen(WORD_LIST_DIR) + strlen(wordListName) + 1);
-	if (wordListPath == NULL)
-		main_shutdown("Out of memory.");
-	strcpy(wordListPath, WORD_LIST_DIR);
-	strcat(wordListPath, wordListName);
+	if (!have_l && !isatty(STDIN_FILENO))
+		wordList = stdin;
+	else {
+		wordListPath = malloc(strlen(WORD_LIST_DIR) + strlen(wordListName) + 1);
+		if (wordListPath == NULL)
+			main_shutdown("Out of memory.");
+		strcpy(wordListPath, WORD_LIST_DIR);
+		strcat(wordListPath, wordListName);
 
-	if ((wordList = fopen(wordListPath, "r")) == NULL) {
+		if ((wordList = fopen(wordListPath, "r")) == NULL) {
+			free(wordListPath);
+			main_shutdown("Word list not found.");
+		}
 		free(wordListPath);
-		main_shutdown("Word list not found.");
 	}
-	free(wordListPath);
 
 	while ((nread = getline(&line, &n, wordList)) > 0) {
 		size_t len = (size_t)nread;
@@ -80,7 +86,8 @@ int main(int argc, char *argv[])
 	}
 
 	free(line);
-	fclose(wordList);
+	if (wordList != stdin)
+		fclose(wordList);
 
 	return 0;
 }

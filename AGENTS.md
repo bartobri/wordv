@@ -34,21 +34,24 @@ README is updated to follow.
 
 ## Product
 
-`wordv` is a password auditing tool. It reads one installed word list and
-writes candidate passwords, one per line, on stdout, so an audit can see
-which passwords are weak or guessable.
+`wordv` is a password auditing tool. It reads one word list and writes
+candidate passwords, one per line, on stdout, so an audit can see which
+passwords are weak or guessable.
 
-There is one command. There is no subcommand, no config file, no environment
-variable, and no stdin input. The list name is `-l`. Which transforms run is
-`-p`. The candidate stream is always stdout. Errors go to stderr and exit 1.
+There is one command. There is no subcommand, no config file, and no
+environment variable. The list comes from stdin when stdin is not a terminal
+and `-l` is omitted. Otherwise it is an installed list: `-l` names it, and
+the default name is `common1000`. Which transforms run is `-p`. The candidate
+stream is always stdout. Errors go to stderr and exit 1.
 
 Each list line is expanded on its own. Words are not joined with each other.
 The stored case is not a step; every step case-folds first.
 
 Out of scope unless the user asks: dual-word joins, the old linked list, a
-1965–2022 year window, trailings on leet lines, deduplication, a list path
-outside `WORD_LIST_DIR`, sorting `-s`, `setlocale`, a help or version flag,
-man pages, and a test harness.
+1965–2022 year window, trailings on leet lines, deduplication, a free-form
+`-l` path, sorting `-s`, `setlocale`, a help or version flag, man pages, and
+a test harness. A list that is not installed under `WORD_LIST_DIR` is
+supplied on stdin.
 
 ## Hard rules
 
@@ -90,9 +93,9 @@ Makefile and unused. Leave them.
 ## Build and install
 
 C, GNU Make, gcc, libc. No extra libraries. Unix only. The code uses POSIX
-`getopt`, `getline`, and `dirent`. Do not add `-std=c11` (or any `-std=c*`)
-without the feature macros those calls need. The default GNU dialect is the
-one that builds.
+`getopt`, `getline`, `isatty`, and `dirent`. Do not add `-std=c11` (or any
+`-std=c*`) without the feature macros those calls need. The default GNU
+dialect is the one that builds.
 
 ```
 CC ?= gcc
@@ -137,8 +140,9 @@ wordv [-l NAME] [-s] [-p SPEC]...
 
 | Invocation | Result |
 |---|---|
-| `wordv` | Steps 1–5 of `common1000` |
-| `wordv -l NAME` | Steps 1–5 of `WORD_LIST_DIR` + `NAME` |
+| `wordv` | Steps 1–5 of `common1000`, when stdin is a terminal |
+| `wordv -l NAME` | Steps 1–5 of `WORD_LIST_DIR` + `NAME`. Stdin is not read |
+| `cat FILE \| wordv` | Steps 1–5 of `FILE`. Same for `wordv < FILE`. Only when `-l` is omitted |
 | `wordv -s` | Print each name in `WORD_LIST_DIR` and exit 0 |
 | `wordv -p SPEC` | Run only the steps in `SPEC` (and in later `-p` flags) |
 
@@ -156,6 +160,15 @@ Do not add one unless the user asks.
 directory string already ends in `/`. The name is a filename, not a path.
 `wordv -l ../something` is whatever `fopen` does with that string; do not
 add path checks unless the user asks.
+
+When `-l` is omitted and `isatty(STDIN_FILENO)` is false, the list is
+stdin. That covers a pipe, a redirect (`wordv < FILE`), and any other
+non-terminal stdin. `-l` wins over that: the named installed list is
+opened and stdin is not read. A terminal with no `-l` still opens
+`common1000`. Stdin is how a list outside `WORD_LIST_DIR` is supplied.
+There is no `-` filename and no extra flag. Do not `fclose` stdin. EOF
+and a `getline` error both end the loop and exit 0. An empty stdin is
+success with no output. `-s` returns before any list is read.
 
 ### `-p` grammar
 
@@ -189,10 +202,11 @@ Shipped names (the filename is the `-l` argument):
 | `cracklib-words` | Full cracklib list. Do not generate it |
 
 Format: one entry per line. `getline` starts with a null buffer and `n` of
-0, and reuses that buffer. Trailing `\n` and `\r` are both stripped, from
-the end, repeatedly. The final line need not end in a newline. A line that
-is empty after that strip is skipped. A line of spaces is kept. Order in
-the file is order of emission. There is no comment syntax.
+0, and reuses that buffer. The same loop reads an opened list and stdin.
+Trailing `\n` and `\r` are both stripped, from the end, repeatedly. The
+final line need not end in a newline. A line that is empty after that
+strip is skipped. A line of spaces is kept. Order in the file is order of
+emission. There is no comment syntax.
 
 `-s` is `readdir` of `WORD_LIST_DIR`. Names starting with `.` are skipped.
 Order is directory order, not sorted. One name per line (`puts`). A missing
@@ -313,7 +327,9 @@ by case. `Ab` on step 7 is `4B`, `@B`, `A8`, `48`, `@8`.
 ## Errors
 
 `main_shutdown` prints `Shutting down. Reason: %s\n` and `exit(1)`. Success,
-including an empty list or a list whose every word was skipped, is exit 0.
+including an empty list, an empty stdin, or a list whose every word was
+skipped, is exit 0. A `getline` failure is the end of the list, on a file
+or on stdin, and there is no stderr for it.
 
 GNU `getopt` still prints its own line first, because `opterr` is left on.
 The prefix is `argv[0]`.
@@ -383,5 +399,5 @@ Perform **commit** then **push**: commit all work on `development`, merge `devel
 - C, GNU Makefile, no bundled libraries. Match the surrounding style: tabs, and the function-brace placement already in the file you edit.
 - A new step is a new bit in `trans_permute`, a new ceiling in `parse_step_num`, a README `-p` example when users can ask for it, and a row in this file, in the same change.
 - A new shipped list is a new file in `lists/`. It shows up in `-s` after install. No registry.
-- Keep the README examples working: `wordv`, `wordv -s`, `wordv -l password`, `wordv > guesses.txt`, and `wordv -p 1`, `-p 6,7`, `-p 1-5`, `-p 1-7`.
+- Keep the README examples working: `wordv`, `wordv -s`, `wordv -l password`, `wordv > guesses.txt`, `cat wordlist | wordv`, and `wordv -p 1`, `-p 6,7`, `-p 1-5`, `-p 1-7`.
 - Development is on `development`. **commit** / **push** / **deploy** follow [Git](#git).
